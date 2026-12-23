@@ -9,6 +9,9 @@
 #include <iostream>
 
 #ifdef LIX_HAVE_READLINE
+// Keeps readline 8.2 and older from declaring 'typedef int Function()', which collides
+// with our struct Function.
+#define _FUNCTION_DEF
 #include <readline/history.h>
 #include <readline/readline.h>
 #endif

@@ -30,15 +30,21 @@ print paths.pop()[1];   // Point{x: 1, y: 2}
 
 ## Building and running
 
+The build uses [nobcpp](https://github.com/FelixKimmerle/nobcpp): a single header that is
+vendored in this repository, so a C++20 compiler is all you need.
+
 ```bash
-cmake -S . -B build -G Ninja
-cmake --build build
-./build/lix examples/tour.lix   # run a file
-./build/lix                     # start the REPL
+c++ -std=c++20 -o nobcpp nobcpp.cpp         # once, it rebuilds itself afterwards
+./nobcpp release                            # build/release/lix
+./build/release/lix examples/tour.lix       # run a file
+./build/release/lix                         # start the REPL
 ```
 
-If GNU readline is installed, the REPL uses it for line editing and history. Turn it off
-with `-DLIX_USE_READLINE=OFF`.
+`./nobcpp` without a profile makes an unoptimized debug build in `build/debug/`, and
+`./nobcpp help` lists everything else.
+
+If GNU readline is installed (found with pkg-config), the REPL uses it for line editing and
+history. Turn it off with `--no-readline`.
 
 Exit codes: `65` compile error, `70` runtime error (like clox).
 
@@ -112,12 +118,12 @@ Runtime error: Vector index 5 out of range (size 0).
 ### Tests
 
 ```bash
-python3 tests/run_tests.py build/lix              # all tests
-python3 tests/run_tests.py build/lix --gc-stress  # again, collecting on every allocation
-python3 tests/run_tests.py build/lix templates    # only tests whose path contains "templates"
+python3 tests/run_tests.py build/release/lix              # all tests
+python3 tests/run_tests.py build/release/lix --gc-stress  # again, collecting on every allocation
+python3 tests/run_tests.py build/release/lix templates    # only tests whose path contains "templates"
 ```
 
-Or run `ctest --test-dir build`, which does both. A test is a `.lix` file that states its
+A test is a `.lix` file that states its
 expected result in comments:
 
 ```cpp
@@ -126,8 +132,8 @@ int x = "a";       // expect error: Cannot convert 'string' to 'int'
 print v[10];       // expect runtime error: out of range
 ```
 
-For debugging the implementation itself, configure with `-DLIX_SANITIZE=ON
--DCMAKE_BUILD_TYPE=Debug` to build with AddressSanitizer and UBSan.
+For debugging the implementation itself, `./nobcpp asan` builds `build/asan/lix` with
+AddressSanitizer and UBSan.
 
 ## The language
 
@@ -398,7 +404,7 @@ so each level of optimization has an obvious place:
   `--stats` counts instructions and `run` time, and `--gc-stress` plus the test suite
   catch mistakes in GC-related changes.
 
-Run `python3 tests/run_tests.py build/lix` after every change; the 65 tests cover
+Run `python3 tests/run_tests.py build/release/lix` after every change; the 65 tests cover
 every instruction.
 
 ## Ideas for next steps
